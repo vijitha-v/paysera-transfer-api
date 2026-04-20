@@ -1,0 +1,9 @@
+/var/
+/vendor/
+/.env.local
+/.env.*.local
+/.phpunit.result.cache
+/public/bundles/
+.phpunit.cache/
+.idea/
+.vscode/

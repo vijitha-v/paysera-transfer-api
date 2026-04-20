@@ -5,7 +5,7 @@ namespace App\Repository;
 
 use App\Entity\Account;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\LockMode;
+use Doctrine\DBAL\LockMode;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -33,8 +33,13 @@ class AccountRepository extends ServiceEntityRepository
      * is A→B or B→A, both acquire locks in the same order. This eliminates the
      * classic cycle-of-waits deadlock between concurrent opposite transfers.
      *
+     * We load accounts one-by-one rather than with a single IN() query because
+     * Doctrine's parameter type conversion for arrays of UUIDs is inconsistent
+     * across versions. Two single-row locks produce identical deadlock-safety
+     * guarantees as long as we acquire them in a deterministic (sorted) order.
+     *
      * @param list<string> $ids
-     * @return array<string, Account> keyed by account id
+     * @return array<string, Account> keyed by account id (string form)
      */
     public function findForUpdate(array $ids): array
     {
@@ -45,17 +50,19 @@ class AccountRepository extends ServiceEntityRepository
         $sorted = array_values(array_unique($ids));
         sort($sorted, SORT_STRING);
 
-        $accounts = $this->createQueryBuilder('a')
-            ->where('a.id IN (:ids)')
-            ->orderBy('a.id', 'ASC')
-            ->setParameter('ids', $sorted)
-            ->getQuery()
-            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
-            ->getResult();
-
+        $em = $this->getEntityManager();
         $result = [];
-        foreach ($accounts as $account) {
-            $result[$account->id()] = $account;
+
+        foreach ($sorted as $id) {
+            $account = $em->find(
+                Account::class,
+                $id,
+                LockMode::PESSIMISTIC_WRITE,
+            );
+
+            if ($account !== null) {
+                $result[$account->id()] = $account;
+            }
         }
 
         return $result;

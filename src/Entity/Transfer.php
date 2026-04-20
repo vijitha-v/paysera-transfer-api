@@ -3,12 +3,12 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-use App\Repository\AccountRepository;
+use App\Repository\TransferRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
-#[ORM\Entity(repositoryClass: AccountRepository::class)]
-#[ORM\Table(name: 'accounts')]
+#[ORM\Entity(repositoryClass: TransferRepository::class)]
+#[ORM\Table(name: 'transfers')]
 class Transfer
 {
     #[ORM\Id]

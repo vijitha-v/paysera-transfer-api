@@ -1,0 +1,8 @@
+framework:
+    rate_limiter:
+        transfers_per_account:
+            # Sliding window: 10 transfers per 1 minute per source account
+            policy: sliding_window
+            limit: 10
+            interval: '1 minute'
+            cache_pool: rate_limiter.pool

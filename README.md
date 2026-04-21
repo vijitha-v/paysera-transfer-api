@@ -9,29 +9,21 @@ A small, focused HTTP API for transferring funds between accounts, built with Sy
 Everything runs in Docker. No PHP or Composer needed on the host.
 
 ```bash
-# Bring the stack up (php-fpm, nginx, mysql 8, redis 7)
-docker compose up -d
+# 1. Bring the stack up (php-fpm, nginx, mysql 8, redis 7)
+docker compose up -d --build
 
-# Run database migrations in dev and test databases
+# 2. Install PHP dependencies inside the php container
+docker compose exec php composer install --no-interaction
+
+# 3. Create the separate test database (tests run in isolation)
+docker compose exec mysql mysql -uroot -proot -e "CREATE DATABASE IF NOT EXISTS transfers_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL ON transfers_test.* TO 'app'@'%'; FLUSH PRIVILEGES;"
+
+# 4. Run database migrations in dev and test databases
 docker compose exec php php bin/console doctrine:migrations:migrate --no-interaction
 docker compose exec -e APP_ENV=test -e APP_DEBUG=0 php php bin/console doctrine:migrations:migrate --no-interaction --env=test
 
-# Run the test suite (7 integration tests, ~2 seconds)
+# 5. Run the test suite (7 integration tests, ~2 seconds)
 make test
-```
-
-API is now live at `http://localhost:8080`.
-
-For convenience, a `Makefile` wraps the common commands:
-
-```bash
-make up              # docker compose up -d
-make down            # docker compose down
-make test            # run the test suite
-make migrate         # run migrations against the dev db
-make migrate-test    # run migrations against the test db
-make cache-clear     # clear dev + test caches
-```
 
 ---
 

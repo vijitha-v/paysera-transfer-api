@@ -33,11 +33,13 @@ abstract class DatabaseTestCase extends KernelTestCase
         $schemaTool->createSchema($metadata);
     }
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
+ protected function tearDown(): void
+{
+    parent::tearDown();
+    if (isset($this->em)) {
         $this->em->clear();
     }
+}
 
     protected function createAccount(string $owner, string $currency, string $balanceMinor): Account
     {

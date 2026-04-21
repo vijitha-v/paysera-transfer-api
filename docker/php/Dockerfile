@@ -13,8 +13,8 @@ RUN docker-php-ext-install \
     pdo_mysql \
     intl \
     bcmath \
-    opcache
-
+    opcache \
+    pcntl
 RUN pecl install redis && docker-php-ext-enable redis
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
